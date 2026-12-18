@@ -1,13 +1,13 @@
 server:
-  ingest_frame_url: "http://YOUR_SERVER_IP:8000/ingest/frame"
-  emotion_state_url: "http://YOUR_SERVER_IP:8000/state/emotion"
-  ingest_audio_url: "http://YOUR_SERVER_IP:8000/ingest/audio"
-  asr_state_url: "http://YOUR_SERVER_IP:8000/state/asr"
+  ingest_frame_url: "http://127.0.0.1:8000/ingest/frame"
+  emotion_state_url: "http://127.0.0.1:8000/state/emotion"
+  ingest_audio_url: "http://127.0.0.1:8000/ingest/audio"
+  asr_state_url: "http://127.0.0.1:8000/state/asr"
 
 camera:
   camera_index: 0
-  target_fps: 8
-  jpeg_quality: 70
+  target_fps: 15
+  jpeg_quality: 80
 
 audio:
   sample_rate_hz: 16000

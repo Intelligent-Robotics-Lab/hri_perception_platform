@@ -1,0 +1,69 @@
+name: hri-local
+
+services:
+  orchestrator:
+    build: { context: ., dockerfile: orchestrator/Dockerfile }
+    container_name: orchestrator
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      affect_hse_va: { condition: service_healthy }
+      gesture_recognition: { condition: service_healthy }
+      asr_whisper: { condition: service_healthy }
+    volumes:
+      - ./data:/data
+      - ./orchestrator/app/config_local:/app/app/config:ro
+    environment: { HRI_DEBUG_IMAGES: "1" , HRI_LOCAL_MODE: "1"}
+    cpus: 2
+    healthcheck:
+      test: ["CMD","python3","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  affect_hse_va:
+    build: { context: ., dockerfile: services/affect_hse_va/Dockerfile }
+    container_name: affect_hse_va
+    restart: unless-stopped
+    volumes: [ "hsemotion_cache:/root/.hsemotion" ]
+    environment: { OMP_NUM_THREADS: "2" }
+    cpus: 2
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8005/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  gesture_recognition:
+    build: { context: ., dockerfile: services/gesture_recognition/Dockerfile }
+    container_name: gesture_recognition
+    restart: unless-stopped
+    volumes: [ "./data:/data" ]
+    environment: { HRI_DEBUG_IMAGES: "1" }
+    cpus: 3
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8006/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  asr_whisper:
+    build: { context: ., dockerfile: services/asr_whisper/Dockerfile }
+    container_name: asr_whisper
+    restart: unless-stopped
+    volumes: [ "hf_cache:/root/.cache/huggingface" ]
+    environment:
+      ASR_MODEL_SIZE: "base.en"
+      ASR_DEVICE: "cpu"
+      ASR_COMPUTE_TYPE: "int8"
+      ASR_LANGUAGE: "en"
+    cpus: 4
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8003/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  hsemotion_cache: {}
+  hf_cache: {}

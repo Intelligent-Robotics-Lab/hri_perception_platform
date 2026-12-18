@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import yaml
 
@@ -41,7 +42,7 @@ def run_audio(cfg):
 def main():
     cfg = load_config()
 
-    mode = input("Choose mode [video/audio]: ").strip().lower()
+    mode = (sys.argv[1] if len(sys.argv) > 1 else input("Choose mode [video/audio]: ")).strip().lower()
 
     if mode == "video":
         run_video(cfg)

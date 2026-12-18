@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import requests
@@ -12,6 +13,10 @@ GESTURE_IMAGE_PATH = Path("/data/debug/latest_gesture_overlay.jpg")
 DEBUG_DIR = Path("/data/debug")
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 MEDIA_GATEWAY_STATUS_URL = "http://media_gateway:8010/status"
+
+# In the local setup there is no media gateway. Answer immediately instead of
+# trying (and failing) to reach it on every dashboard refresh.
+LOCAL_MODE = os.getenv("HRI_LOCAL_MODE", "0") == "1"
 
 
 def _file_response(path: Path, media_type: str):
@@ -45,6 +50,13 @@ def debug_face_image():
 
 @router.get("/debug/gateway-status")
 def debug_gateway_status():
+    if LOCAL_MODE:
+        return {
+            "status": "local_mode",
+            "session": {"connected": False},
+            "video": {},
+            "audio": {},
+        }
     try:
         response = requests.get(MEDIA_GATEWAY_STATUS_URL, timeout=2.0)
         response.raise_for_status()

@@ -937,8 +937,8 @@
       return Number(value).toFixed(4);
     }
 
-    function setGatewayStatus(connected) {
-      const label = connected ? "Connected" : "Disconnected";
+    function setGatewayStatus(connected, customLabel) {
+      const label = customLabel || (connected ? "Connected" : "Disconnected");
       const cls = connected ? "ok" : "bad";
 
       const el = document.getElementById("gatewayConnected");
@@ -995,14 +995,24 @@
       return r.json();
     }
 
-    async function refreshData() {
-      const cacheBust = Date.now();
-      inputFrame.src = `/debug/image/input?t=${cacheBust}`;
-      annotatedFrame.src = `/debug/image/annotated?t=${cacheBust}`;
-      overviewProcessedFrame.src = `/debug/image/annotated?t=${cacheBust}`;
-      gestureOverlayFrame.src = `/debug/image/gesture?t=${cacheBust}`;
-      gestureInputReference.src = `/debug/image/input?t=${cacheBust}`;
+    // Load each picture in the background and swap it in only when it has fully
+    // arrived. (Assigning img.src every 250 ms cancels a load that is still in
+    // progress, so on a slower connection the pictures never finished loading.)
+    function loadImage(imgEl, url) {
+      const loader = new Image();
+      loader.onload = () => { imgEl.src = loader.src; };
+      loader.src = `${url}?t=${Date.now()}`;
+    }
 
+    function refreshImages() {
+      loadImage(inputFrame, "/debug/image/input");
+      loadImage(annotatedFrame, "/debug/image/annotated");
+      loadImage(overviewProcessedFrame, "/debug/image/annotated");
+      loadImage(gestureOverlayFrame, "/debug/image/gesture");
+      loadImage(gestureInputReference, "/debug/image/input");
+    }
+
+    async function refreshData() {
       try {
         const [
           gateway,
@@ -1029,7 +1039,11 @@
         const asrState = asrStateWrap.asr_state || null;
         const asrMetrics = asrMetricsWrap.metrics || null;
 
-        setGatewayStatus(Boolean(gateway.session && gateway.session.connected));
+        if (gateway.status === "local_mode") {
+          setGatewayStatus(true, "Local (no gateway)");
+        } else {
+          setGatewayStatus(Boolean(gateway.session && gateway.session.connected));
+        }
 
         const frameCount = gateway.video?.forwarded_frame_count ?? 0;
         const audioCount = gateway.audio?.forwarded_audio_chunk_count ?? 0;
@@ -1293,6 +1307,8 @@
       }
     }
 
+    refreshImages();
+    setInterval(refreshImages, 500);
     refreshData();
     setInterval(refreshData, 250);
   </script>

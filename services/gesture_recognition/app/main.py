@@ -3,6 +3,7 @@ import io
 import time
 from pathlib import Path
 from typing import Dict, Optional
+import os
 
 import cv2
 import numpy as np
@@ -22,6 +23,7 @@ DEVICE = "cpu"
 
 DEBUG_DIR = Path("/data/debug")
 GESTURE_OVERLAY_PATH = DEBUG_DIR / "latest_gesture_overlay.jpg"
+DEBUG_IMAGES = os.getenv("HRI_DEBUG_IMAGES", "1") == "1"
 
 ACTION_COOLDOWN_SEC = 0.9
 DISPLAY_HOLD_SEC = 1.25
@@ -380,7 +382,8 @@ def predict(req: GesturePredictRequest):
             },
         }
 
-        save_overlay(frame_bgr, results, response)
+        if DEBUG_IMAGES:
+            save_overlay(frame_bgr, results, response)
         return response
 
     except Exception as e:

@@ -1,20 +1,27 @@
+import os 
 from pathlib import Path
 from typing import Optional, Sequence
 
 import cv2
 import numpy as np
 
+DEBUG_IMAGES = os.getenv("HRI_DEBUG_IMAGES", "1") == "1"
 
 DEBUG_DIR = Path("/data/debug")
 DEBUG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def save_input_frame(frame_bgr: np.ndarray) -> None:
+    if not DEBUG_IMAGES:
+        return
     cv2.imwrite(str(DEBUG_DIR / "latest_input_frame.jpg"), frame_bgr)
 
 
 def save_face_crop(frame_bgr: np.ndarray, bbox_xyxy: Sequence[int]) -> None:
+    if not DEBUG_IMAGES:
+            return
     x1, y1, x2, y2 = map(int, bbox_xyxy)
+    
     h, w = frame_bgr.shape[:2]
 
     x1 = max(0, min(x1, w - 1))
@@ -34,6 +41,8 @@ def save_annotated_frame(
     bbox_xyxy: Optional[Sequence[int]] = None,
     label: Optional[str] = None,
 ) -> None:
+    if not DEBUG_IMAGES:
+        return
     vis = frame_bgr.copy()
 
     if bbox_xyxy is not None:

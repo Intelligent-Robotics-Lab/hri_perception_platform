@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from faster_whisper import WhisperModel
 
 
-SERVICE_NAME = "asr_riva"
+SERVICE_NAME = "asr_whisper"
 BACKEND_NAME = "faster_whisper"
 MODEL_SIZE = os.getenv("ASR_MODEL_SIZE", "base.en")
 DEVICE = os.getenv("ASR_DEVICE", "cpu")

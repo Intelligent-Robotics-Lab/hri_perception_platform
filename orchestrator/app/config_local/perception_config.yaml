@@ -1,0 +1,14 @@
+tasks:
+  emotion_recognition:
+    active_backend: affect_hse_va
+    backends:
+      affect_hse_va: { url: http://affect_hse_va:8005 }
+  speech_recognition:
+    active_backend: asr_whisper
+    backends:
+      asr_whisper: { url: http://asr_whisper:8003 }
+  object_detection: { active_backend: null, backends: {} }
+  gesture_recognition:
+    active_backend: gesture_head_motion
+    backends:
+      gesture_head_motion: { url: http://gesture_recognition:8006 }
